@@ -1,0 +1,13 @@
+Git notes
+
+A commit is a snapshot of the project with a message. Commits are cheap, so make
+them small and give each one a message that says why the change was made.
+
+A branch is a movable pointer to a commit. Create a branch for each feature so
+main stays working, then merge it back when the tests pass.
+
+git status shows which files changed, git diff shows the actual lines, and
+git log --oneline shows the history in one line per commit.
+
+If a merge goes wrong, git merge --abort puts the files back the way they were
+before the merge started.
