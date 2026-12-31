@@ -1,39 +1,36 @@
 # local-doc-search
 
-I keep my notes as plain text and markdown files, and I got tired of opening them one by one to find where I wrote something. This is a small command line tool that searches a folder of `.md` and `.txt` files, and for a question it returns the sentence that answers it.
+A command line tool that searches a folder of `.md` and `.txt` files, and for a question returns the sentence that answers it, with the file and line it came from.
 
-It runs offline and uses only the Python standard library, so there is nothing to install and no API key.
+## The problem
 
-## What it does
+I keep my notes as plain text and markdown files. When I want to remember where I wrote something, I open them one by one, and Ctrl+F only helps if I remember the exact word I used. I wanted to ask a question in my own words and get the sentence back.
 
-- `index` reads every `.md` and `.txt` file under a folder, cuts each one into passages of up to 6 lines, and saves an index in `.docsearch/index.json`.
-- `search` ranks the passages with BM25 and prints them with the file name, line numbers and the matching words in brackets.
-- `ask` takes the best passages, splits them into sentences, and returns the sentence with the most question words closest together, plus the file and line it came from.
+It is for anyone with a folder of notes who wants search that answers instead of listing files. It runs offline with no API key and no install, which matters on a laptop with nothing set up.
+
+## How it works
+
+Every file is cut into passages of up to 6 lines and indexed in memory, and the passages are ranked with BM25, the ranking that search engines used before embeddings. `ask` takes the best passages, splits them into sentences, and returns the sentence holding the most question words closest together.
+
+## Features
+
+- `index` builds the index in `.docsearch/index.json` and only re-reads files whose size or modified time changed.
+- `search` ranks passages and prints them with the file name, line numbers and the matching words in brackets.
+- `ask` returns one sentence that answers the question, plus where it came from.
 - `stats` shows how many files, passages and different words are in the index.
+- A phrase in double quotes (`"last in first out"`) gets a bonus in the ranking.
+- `--json` prints machine readable output, and `-n` changes the number of results.
 
-Rebuilding the index only reads files whose size or modified time changed.
+## Run it
 
-## Usage
+There is nothing to install. `docs/` in this repo has sample notes so the commands work straight away.
 
 ```bash
-# build the index for a folder (docs/ here has some sample notes)
 python3 -m docsearch index docs
-
-# search for passages
 python3 -m docsearch search "sql join" docs
-python3 -m docsearch search '"last in first out"' docs
-
-# ask a question and get one sentence back
 python3 -m docsearch ask "what does a left join keep" docs
-python3 -m docsearch ask "how do I create a virtual environment" docs
-
-# what is in the index
 python3 -m docsearch stats docs
 ```
-
-`search` and `ask` also take `-n` to change the number of results, `--rebuild` to rebuild the index before running, and `--json` to print machine readable output.
-
-Example output:
 
 ```
 $ python3 -m docsearch ask "what does a left join keep" docs
@@ -57,31 +54,20 @@ score = idf(word) * (count * (k1 + 1)) / (count + k1 * (1 - b + b * length / ave
 
 `ask` reuses the same ranking, then scores each sentence inside the top passages on how many question words it contains. If it contains all of them, sentences that keep those words closer together score higher.
 
-## Files
-
-```
-docsearch/tokenizer.py   lowercases text, splits it into words, drops stopwords, pulls out quoted phrases
-docsearch/index.py       passage splitting, the inverted index, saving and loading it
-docsearch/rank.py        BM25 scoring and the search function
-docsearch/qa.py          sentence splitting and picking the answer sentence
-docsearch/cli.py         the argument parser and the four commands
-tests/                   unit tests for each part, and end to end tests for the CLI
-docs/                    sample notes so the commands above work straight away
-```
-
 ## Tests
 
 ```bash
 python3 -m unittest discover -s tests
 ```
 
-40 tests covering the tokenizer, passage splitting, the index, BM25 scoring, the answer picking and the command line itself.
+40 tests covering the tokenizer, the passage splitting, the index, the BM25 scoring, the answer picking and the command line itself.
 
-## Limitations
+## Tech stack
 
-- English stopword list only, and no stemming, so "indexes" and "index" are different words to it.
-- No fuzzy matching: a misspelled word finds nothing.
-- The whole index is kept in memory, which is fine for a few thousand files and not for a whole disk.
-- `ask` only returns a sentence that already exists in the files. It does not write new text.
+Python 3, standard library only (`argparse`, `json`, `math`, `re`, `unittest`). No dependencies at all.
+
+## What I would improve next
+
+There is no stemming and no fuzzy matching, so "indexes" does not find "index" and a misspelled word finds nothing. A stemmer and a small edit distance check would fix most of that.
 
 Written by Ammar Elfeky.
