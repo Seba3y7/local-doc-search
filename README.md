@@ -14,7 +14,7 @@ Every file is cut into passages of up to 6 lines and indexed in memory, and the 
 
 ## Features
 
-- `index` builds the index in `.docsearch/index.json` and only re-reads files whose size or modified time changed.
+- `index` builds the index in a `.docsearch` folder inside the folder it searched (so `index docs` writes `docs/.docsearch/index.json`), and only re-reads files whose size or modified time changed.
 - `search` ranks passages and prints them with the file name, line numbers and the matching words in brackets.
 - `ask` returns one sentence that answers the question, plus where it came from.
 - `stats` shows how many files, passages and different words are in the index.
